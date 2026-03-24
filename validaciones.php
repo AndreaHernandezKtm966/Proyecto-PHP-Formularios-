@@ -1,4 +1,5 @@
 <?php
+require 'conexion.php';
 session_start();
 
 $_SESSION['errors'] = [];
@@ -35,10 +36,36 @@ if(count($_SESSION['errors']) > 0){
 }
 
 
-$_SESSION['data']['nombre'] = $nombre;
-$_SESSION['data']['email'] = $email;
-$_SESSION['data']['password'] = $password;
 
 
-header("Location: bienvenido.php");
-exit;
+
+$sql_check = "SELECT * FROM usuarios WHERE email = '$email'";
+$resultado = $conn->query($sql_check);
+
+if($resultado->num_rows > 0){
+    $_SESSION['errors'][] = "❌ Usuario ya registrado con ese email";
+    header("Location: index.php");
+    exit;
+}
+
+
+$sql = "INSERT INTO usuarios (nombre, email, password) 
+        VALUES ('$nombre', '$email', '$password')";
+
+if($conn->query($sql) === TRUE){
+    
+
+    $_SESSION['data']['nombre'] = $nombre;
+    $_SESSION['data']['email'] = $email;
+    $_SESSION['data']['password'] = $password;
+
+    header("Location: bienvenido.php");
+    exit;
+
+} else {
+    $_SESSION['errors'][] = "Error al guardar en BD";
+    header("Location: index.php");
+    exit;
+}
+
+
